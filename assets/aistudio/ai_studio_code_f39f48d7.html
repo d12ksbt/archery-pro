@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lyrivine Studio — Pustaka Lirik & Pemutar Musik Artistik</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0b0a0d',
+            charcoal: '#141218',
+            amberGold: '#e7b87d',
+            roseClay: '#d67d7d',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --accent-gold: #e7b87d;
+      --accent-rose: #d67d7d;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0b0a0d;
+      color: #f4efe6;
+      overflow-x: hidden;
+    }
+
+    /* Tekstur Grain Artistik */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Ambient Orbs */
+    .ambient-bg {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(231, 184, 125, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 86% 82%, rgba(214, 125, 125, 0.13) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(42, 31, 56, 0.28) 0%, #0b0a0d 75%);
+    }
+
+    /* Glassmorphism Panel */
+    .glass-panel {
+      background: rgba(22, 19, 26, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 245, 230, 0.08);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(231, 184, 125, 0.22);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(231, 184, 125, 0.45);
+    }
+
+    /* Animasi Piringan Hitam (Vinyl) */
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-disc {
+      background: repeating-radial-gradient(
+        circle at center,
+        #141414 0px,
+        #141414 3px,
+        #1f1d22 4px,
+        #121114 6px
+      );
+      animation: spinVinyl 16s linear infinite;
+      animation-play-state: paused;
+    }
+    .vinyl-disc.is-playing {
+      animation-play-state: running;
+    }
+
+    /* Equalizer Bars */
+    @keyframes eqPulse {
+      0%, 100% { height: 22%; }
+      50% { height: 95%; }
+    }
+    .eq-bar {
+      width: 3px;
+      background: linear-gradient(to top, #d67d7d, #e7b87d);
+      border-radius: 999px;
+      animation: eqPulse 0.9s ease-in-out infinite;
+    }
+    .eq-paused .eq-bar {
+      animation-play-state: paused;
+      height: 25% !important;
+    }
+
+    /* Range Slider Artistik */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.12);
+      height: 5px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #e7b87d;
+      box-shadow: 0 0 10px rgba(231, 184, 125, 0.65);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+    }
+  </style>
+</head>
+<body class="ambient-bg min-h-screen selection:bg-amberGold/30 selection:text-amberGold">
+  <div class="noise-overlay"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. LAYAR LOGIN ARTISTIK                                               -->
+  <!-- ===================================================================== -->
+  <section id="loginView" class="relative min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <!-- Dekorasi Piringan Latar -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none flex items-center justify-center">
+      <div class="w-[540px] h-[540px] rounded-full border border-amberGold/10 absolute animate-pulse"></div>
+      <div class="w-[740px] h-[740px] rounded-full border border-roseClay/5 absolute"></div>
+    </div>
+
+    <div class="glass-panel relative z-10 w-full max-w-md rounded-3xl p-8 sm:p-10 shadow-[0_25px_80px_rgba(0,0,0,0.65)]">
+      <!-- Brand Header -->
+      <div class="flex flex-col items-center text-center mb-8">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amberGold/25 to-roseClay/20 border border-amberGold/30 flex items-center justify-center mb-4 shadow-lg">
+          <i data-lucide="disc-3" class="w-8 h-8 text-amberGold"></i>
+        </div>
+        <span class="font-mono text-[11px] uppercase tracking-[0.3em] text-amberGold/80 mb-1">Nocturne Lyric Salon</span>
+        <h1 class="font-serif text-4xl font-semibold tracking-tight text-stone-100">Lyrivine Studio</h1>
+        <p class="text-sm text-stone-400 mt-1.5">Kurasi puisi nada, lirik abadi, & pemutar MP3/MP4</p>
+      </div>
+
+      <!-- Form Login -->
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-stone-400 mb-1.5">Username</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-stone-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="loginUsername" type="text" required placeholder="admin"
+              class="w-full bg-black/35 border border-white/10 focus:border-amberGold/60 rounded-xl pl-10 pr-4 py-3 text-sm text-stone-100 placeholder-stone-600 outline-none transition" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-stone-400 mb-1.5">Kata Sandi</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-stone-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="loginPassword" type="password" required placeholder="••••••••"
+              class="w-full bg-black/35 border border-white/10 focus:border-amberGold/60 rounded-xl pl-10 pr-11 py-3 text-sm text-stone-100 placeholder-stone-600 outline-none transition" />
+            <button type="button" id="togglePasswordBtn" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-500 hover:text-amberGold transition">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pengaturan URL GAS (Collapsible) -->
+        <div class="pt-1">
+          <button type="button" id="toggleGasConfigBtn" class="text-xs text-stone-400 hover:text-amberGold flex items-center gap-1.5 transition">
+            <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+            <span>Konfigurasi URL Google Apps Script</span>
+            <span id="gasStatusPill" class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/5 text-stone-400"></span>
+          </button>
+
+          <div id="gasConfigBox" class="hidden mt-2.5 p-3 rounded-xl bg-black/40 border border-white/10">
+            <label class="block text-[11px] font-mono text-stone-400 mb-1">Web App URL (/exec)</label>
+            <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full bg-black/50 border border-white/10 focus:border-amberGold/50 rounded-lg px-3 py-2 text-xs font-mono text-stone-200 placeholder-stone-600 outline-none" />
+            <p class="text-[11px] text-stone-500 mt-1.5 leading-relaxed">
+              Kosongkan untuk menjalankan <strong>Mode Demo Lokal</strong>, atau tempel URL deployment Apps Script Anda untuk sinkronisasi Google Sheets.
+            </p>
+          </div>
+        </div>
+
+        <div id="loginError" class="hidden text-xs text-roseClay bg-roseClay/10 border border-roseClay/30 rounded-xl px-3.5 py-2.5"></div>
+
+        <button id="loginSubmitBtn" type="submit"
+          class="w-full mt-2 bg-gradient-to-r from-amberGold to-[#d99b66] hover:brightness-110 text-obsidian font-semibold text-sm py-3.5 rounded-xl shadow-lg shadow-amberGold/15 transition flex items-center justify-center gap-2">
+          <span>Masuk ke Studio</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+
+        <button id="demoLoginBtn" type="button"
+          class="w-full bg-white/5 hover:bg-white/10 border border-white/10 text-stone-300 text-xs font-medium py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amberGold"></i>
+          <span>Coba Langsung (Mode Demo Tanpa Backend)</span>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-white/10 text-center">
+        <p class="text-[11px] text-stone-500 font-mono">
+          Default GAS User: <span class="text-stone-300">admin</span> / <span class="text-stone-300">admin123</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. DASHBOARD LAYAR PENUH UNTUK LAPTOP                                 -->
+  <!-- ===================================================================== -->
+  <section id="dashboardView" class="hidden min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row">
+
+    <!-- SIDEBAR KIRI: Pustaka Lagu & Pencarian Suggestion -->
+    <aside class="w-full lg:w-[370px] xl:w-[400px] shrink-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-black/35 backdrop-blur-xl flex flex-col lg:h-full z-20">
+      <!-- Header Sidebar -->
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amberGold/25 to-roseClay/20 border border-amberGold/30 flex items-center justify-center">
+            <i data-lucide="disc-3" class="w-5 h-5 text-amberGold"></i>
+          </div>
+          <div>
+            <h2 class="font-serif text-xl font-semibold text-stone-100 leading-none">Lyrivine</h2>
+            <div class="flex items-center gap-1.5 mt-1">
+              <span id="connectionDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="connectionLabel" class="text-[11px] font-mono text-stone-400">Google Sheets</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="syncBtn" title="Sinkronkan dari Google Sheets"
+            class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-stone-300 hover:text-amberGold transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+          <button id="logoutBtn" title="Keluar"
+            class="p-2 rounded-xl bg-white/5 hover:bg-roseClay/20 text-stone-300 hover:text-roseClay transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pencarian Lirik dengan Fitur Suggestion -->
+      <div class="p-4 border-b border-white/10 relative">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-amberGold/80 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="searchInput" type="text" autocomplete="off"
+            placeholder="Cari judul, artis, atau penggalan lirik..."
+            class="w-full bg-white/[0.05] border border-white/10 focus:border-amberGold/60 rounded-xl pl-10 pr-9 py-2.5 text-sm text-stone-100 placeholder-stone-500 outline-none transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-200">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Dropdown Suggestion Pencarian -->
+        <div id="suggestionBox"
+          class="hidden absolute left-4 right-4 top-[62px] z-40 rounded-2xl glass-panel shadow-[0_20px_50px_rgba(0,0,0,0.85)] border border-amberGold/25 max-h-80 overflow-y-auto divide-y divide-white/5">
+        </div>
+
+        <!-- Tombol Tambah Lirik + Filter -->
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <button id="addSongBtn"
+            class="flex-1 bg-gradient-to-r from-amberGold to-[#d99b66] hover:brightness-110 text-obsidian font-semibold text-xs py-2.5 px-3.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-md shadow-amberGold/10">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Tambah Lirik & Lagu</span>
+          </button>
+
+          <select id="filterTypeSelect"
+            class="bg-white/5 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-stone-300 outline-none focus:border-amberGold/50">
+            <option value="ALL" class="bg-charcoal">Semua</option>
+            <option value="MP3" class="bg-charcoal">MP3</option>
+            <option value="MP4" class="bg-charcoal">MP4</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Daftar Lagu / Pustaka -->
+      <div class="px-4 py-2.5 flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-stone-500">
+        <span>Pustaka Karya</span>
+        <span id="songCountLabel">0 lagu</span>
+      </div>
+
+      <div id="songListContainer" class="flex-1 overflow-y-auto px-3 pb-4 space-y-1.5">
+        <!-- Item lagu dirender lewat JS -->
+      </div>
+
+      <!-- Info Pengguna Aktif -->
+      <div class="p-3.5 border-t border-white/10 bg-black/25 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-full bg-amberGold/15 border border-amberGold/30 flex items-center justify-center text-amberGold font-serif font-bold text-sm shrink-0" id="userAvatarInitial">
+            A
+          </div>
+          <div class="truncate">
+            <div id="userDisplayName" class="font-medium text-stone-200 truncate">Kurator</div>
+            <div id="userDisplayRole" class="text-[10px] font-mono text-stone-500 uppercase">Admin</div>
+          </div>
+        </div>
+        <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/5 text-stone-400">v2.0 Studio</span>
+      </div>
+    </aside>
+
+    <!-- AREA UTAMA KANAN: Stage Lirik & Pemutar MP3/MP4 -->
+    <main class="flex-1 flex flex-col lg:h-full relative overflow-hidden">
+      <!-- Latar Ambient Dinamis dari Cover Lagu -->
+      <div id="heroAmbient" class="absolute inset-0 opacity-20 pointer-events-none transition-all duration-700 bg-cover bg-center blur-3xl scale-110"></div>
+
+      <!-- Top Bar Stage -->
+      <header class="relative z-10 px-6 lg:px-10 py-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-4 bg-black/20 backdrop-blur-md">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2.5 mb-1">
+            <span id="activeMediaBadge" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-amberGold/15 text-amberGold border border-amberGold/30">MP3</span>
+            <span id="activeGenreText" class="text-xs font-mono text-stone-400 truncate">Pilih lagu dari pustaka</span>
+          </div>
+          <h1 id="activeTitleText" class="font-serif text-3xl lg:text-4xl font-semibold text-stone-100 truncate">Selamat Datang di Lyrivine</h1>
+          <p id="activeArtistText" class="text-sm text-amberGold/90 mt-0.5 truncate">—</p>
+        </div>
+
+        <!-- Kontrol Aksi Lagu Aktif -->
+        <div id="activeActionButtons" class="hidden items-center gap-2 shrink-0">
+          <!-- Kontrol Ukuran Huruf Lirik -->
+          <div class="flex items-center bg-white/5 border border-white/10 rounded-xl p-1 mr-1">
+            <button id="fontMinusBtn" title="Perkecil Teks Lirik" class="px-2 py-1 text-xs font-mono text-stone-300 hover:text-amberGold">A-</button>
+            <span class="w-px h-4 bg-white/10"></span>
+            <button id="fontPlusBtn" title="Perbesar Teks Lirik" class="px-2 py-1 text-xs font-mono text-stone-300 hover:text-amberGold">A+</button>
+          </div>
+
+          <button id="editActiveBtn"
+            class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-amberGold/15 border border-white/10 hover:border-amberGold/40 text-xs font-medium text-stone-200 hover:text-amberGold transition flex items-center gap-1.5">
+            <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
+            <span>Edit Lirik</span>
+          </button>
+          <button id="deleteActiveBtn"
+            class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-roseClay/15 border border-white/10 hover:border-roseClay/40 text-xs font-medium text-stone-200 hover:text-roseClay transition flex items-center gap-1.5">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Hapus</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Tengah: Split antara Kanvas Lirik & Panggung Media -->
+      <div class="relative z-10 flex-1 overflow-hidden flex flex-col xl:flex-row">
+
+        <!-- KANVAS LIRIK -->
+        <div id="lyricsScrollArea" class="flex-1 overflow-y-auto px-6 sm:px-10 lg:px-14 py-8 lg:py-10">
+          <div id="emptyState" class="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto py-12">
+            <div class="w-20 h-20 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mb-5">
+              <i data-lucide="music-4" class="w-9 h-9 text-amberGold/70"></i>
+            </div>
+            <h3 class="font-serif text-2xl text-stone-200">Belum Ada Karya Terpilih</h3>
+            <p class="text-sm text-stone-400 mt-2 leading-relaxed">
+              Pilih lagu dari daftar di sebelah kiri, gunakan pencarian lirik otomatis, atau tambahkan karya baru Anda sendiri.
+            </p>
+          </div>
+
+          <article id="lyricsArticle" class="hidden max-w-2xl mx-auto pb-16">
+            <div class="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.25em] text-stone-500 mb-6">
+              <span class="w-6 h-px bg-amberGold/40"></span>
+              <span>Lembar Lirik</span>
+              <span class="w-6 h-px bg-amberGold/40"></span>
+            </div>
+            <div id="lyricsContent"
+              class="font-serif text-[20px] leading-[1.85] text-stone-200/95 whitespace-pre-wrap tracking-wide selection:bg-amberGold/30">
+            </div>
+          </article>
+        </div>
+
+        <!-- PANEL VISUAL MEDIA (VINYL UNTUK MP3 / VIDEO STAGE UNTUK MP4) -->
+        <aside id="mediaStagePanel" class="hidden xl:w-[390px] shrink-0 border-t xl:border-t-0 xl:border-l border-white/10 bg-black/25 backdrop-blur-md p-6 flex flex-col justify-between overflow-y-auto">
+          <!-- Mode Vinyl (MP3) -->
+          <div id="vinylVisualBox" class="flex flex-col items-center justify-center my-auto py-4">
+            <div class="relative w-56 h-56 flex items-center justify-center">
+              <!-- Piringan Hitam -->
+              <div id="vinylDisc" class="vinyl-disc w-56 h-56 rounded-full shadow-[0_20px_60px_rgba(0,0,0,0.85)] border border-white/10 flex items-center justify-center">
+                <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-[#18161b] relative shadow-inner">
+                  <img id="vinylCoverImg" src="" alt="Cover" class="w-full h-full object-cover" />
+                  <div class="w-3.5 h-3.5 rounded-full bg-obsidian border border-white/20 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+                </div>
+              </div>
+              <!-- Equalizer Overlay -->
+              <div id="eqVisualizer" class="eq-paused absolute -bottom-3 flex items-end gap-1 h-6 px-3 py-1 rounded-full bg-charcoal/90 border border-white/10">
+                <div class="eq-bar" style="animation-delay: 0.0s"></div>
+                <div class="eq-bar" style="animation-delay: 0.2s"></div>
+                <div class="eq-bar" style="animation-delay: 0.4s"></div>
+                <div class="eq-bar" style="animation-delay: 0.1s"></div>
+                <div class="eq-bar" style="animation-delay: 0.3s"></div>
+              </div>
+            </div>
+            <p class="mt-6 text-xs font-mono text-stone-400 text-center">Mode Audio Studio (MP3)</p>
+          </div>
+
+          <!-- Mode Video (MP4) -->
+          <div id="videoVisualBox" class="hidden flex-col justify-center my-auto">
+            <div class="rounded-2xl overflow-hidden border border-amberGold/25 bg-black shadow-2xl relative group">
+              <video id="mp4Player" class="w-full aspect-video object-contain bg-black" playsinline controls></video>
+            </div>
+            <div class="mt-3 flex items-center justify-between text-xs font-mono text-stone-400">
+              <span>Mode Video Studio (MP4)</span>
+              <span class="text-amberGold/80">HD Stream</span>
+            </div>
+          </div>
+
+          <!-- Info Teknis Media -->
+          <div class="mt-4 pt-4 border-t border-white/10 text-xs text-stone-500 flex items-center justify-between">
+            <span class="font-mono">Terakhir diperbarui</span>
+            <span id="activeUpdatedAt" class="font-mono text-stone-400">-</span>
+          </div>
+        </aside>
+      </div>
+
+      <!-- PLAYER DOCK BAWAH (KONTROL TERPADU MP3 & MP4) -->
+      <footer id="playerDock" class="relative z-20 border-t border-white/10 bg-[#110f14]/90 backdrop-blur-xl px-5 lg:px-8 py-3.5">
+        <audio id="mp3Player" preload="metadata"></audio>
+
+        <!-- Mobile Video Preview Toggle (jika dibuka di layar kecil saat MP4 aktif) -->
+        <div id="mobileVideoNotice" class="hidden xl:hidden mb-3">
+          <div class="rounded-xl overflow-hidden border border-white/10 bg-black max-h-52">
+            <video id="mp4MobileMirror" class="w-full max-h-52 object-contain" controls playsinline></video>
+          </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row items-center gap-4">
+          <!-- Track Mini Info -->
+          <div class="flex items-center gap-3 w-full md:w-64 shrink-0">
+            <img id="dockCoverImg" src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=200&q=80"
+              alt="Thumb" class="w-11 h-11 rounded-xl object-cover border border-white/10 bg-black/40" />
+            <div class="min-w-0">
+              <div id="dockTitle" class="text-sm font-medium text-stone-100 truncate">Tidak ada media</div>
+              <div id="dockArtist" class="text-xs text-stone-400 truncate">Pilih lagu</div>
+            </div>
+          </div>
+
+          <!-- Transport & Seek Bar -->
+          <div class="flex-1 w-full flex flex-col items-center gap-1.5">
+            <div class="flex items-center gap-4">
+              <button id="prevTrackBtn" title="Lagu Sebelumnya" class="text-stone-400 hover:text-stone-100 transition">
+                <i data-lucide="skip-back" class="w-4 h-4"></i>
+              </button>
+              <button id="playPauseBtn"
+                class="w-10 h-10 rounded-full bg-amberGold hover:brightness-110 text-obsidian flex items-center justify-center shadow-lg shadow-amberGold/20 transition">
+                <i id="playPauseIcon" data-lucide="play" class="w-5 h-5 ml-0.5"></i>
+              </button>
+              <button id="nextTrackBtn" title="Lagu Berikutnya" class="text-stone-400 hover:text-stone-100 transition">
+                <i data-lucide="skip-forward" class="w-4 h-4"></i>
+              </button>
+              <button id="loopBtn" title="Ulangi Lagu" class="text-stone-500 hover:text-amberGold transition">
+                <i data-lucide="repeat" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="w-full max-w-xl flex items-center gap-3 text-[11px] font-mono text-stone-400">
+              <span id="currentTimeText" class="w-10 text-right">0:00</span>
+              <input id="seekSlider" type="range" min="0" max="100" value="0" step="0.1" class="studio-slider flex-1" />
+              <span id="durationText" class="w-10">0:00</span>
+            </div>
+          </div>
+
+          <!-- Volume -->
+          <div class="hidden md:flex items-center gap-2.5 w-40 justify-end shrink-0">
+            <button id="muteBtn" class="text-stone-400 hover:text-amberGold transition">
+              <i id="volumeIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+            </button>
+            <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.85" class="studio-slider w-24" />
+          </div>
+        </div>
+      </footer>
+    </main>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MODAL TAMBAH / EDIT LIRIK                                          -->
+  <!-- ===================================================================== -->
+  <div id="songModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-2xl rounded-3xl shadow-2xl border border-amberGold/20 overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 id="modalTitle" class="font-serif text-2xl font-semibold text-stone-100">Tambah Karya Baru</h3>
+          <p class="text-xs text-stone-400">Data akan tersimpan langsung ke Google Spreadsheet</p>
+        </div>
+        <button id="closeSongModalBtn" class="p-2 rounded-xl hover:bg-white/10 text-stone-400 hover:text-stone-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="songForm" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="formSongId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-stone-400 mb-1">Judul Lagu *</label>
+            <input id="formTitle" type="text" required placeholder="Contoh: Senja di Pelabuhan"
+              class="w-full bg-black/40 border border-white/10 focus:border-amberGold/60 rounded-xl px-3.5 py-2.5 text-sm text-stone-100 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-400 mb-1">Artis / Pencipta *</label>
+            <input id="formArtist" type="text" required placeholder="Contoh: Nadia & The Nocturnes"
+              class="w-full bg-black/40 border border-white/10 focus:border-amberGold/60 rounded-xl px-3.5 py-2.5 text-sm text-stone-100 outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-stone-400 mb-1">Genre / Nuansa</label>
+            <input id="formGenre" type="text" placeholder="Contoh: Indie Folk • Akustik"
+              class="w-full bg-black/40 border border-white/10 focus:border-amberGold/60 rounded-xl px-3.5 py-2.5 text-sm text-stone-100 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-400 mb-1">Format Media</label>
+            <select id="formMediaType"
+              class="w-full bg-black/40 border border-white/10 focus:border-amberGold/60 rounded-xl px-3.5 py-2.5 text-sm text-stone-100 outline-none">
+              <option value="MP3" class="bg-charcoal">Audio (MP3)</option>
+              <option value="MP4" class="bg-charcoal">Video (MP4)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-stone-400 mb-1">URL Media MP3 / MP4 (HTTPS) *</label>
+          <input id="formMediaUrl" type="url" required placeholder="https://.../lagu.mp3 atau video.mp4"
+            class="w-full bg-black/40 border border-white/10 focus:border-amberGold/60 rounded-xl px-3.5 py-2.5 text-sm font-mono text-stone-100 outline-none" />
+          <p class="text-[11px] text-stone-500 mt-1">Gunakan tautan langsung (.mp3/.mp4) seperti dari GitHub Raw, Archive.org, atau CDN publik.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-stone-400 mb-1">URL Gambar Sampul (Opsional)</label>
+          <input id="formCoverUrl" type="url" placeholder="https://images.unsplash.com/..."
+            class="w-full bg-black/40 border border-white/10 focus:border-amberGold/60 rounded-xl px-3.5 py-2.5 text-sm font-mono text-stone-100 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-stone-400 mb-1">Lirik Lengkap *</label>
+          <textarea id="formLyrics" rows="8" required placeholder="[Verse 1]&#10;Tulis bait lirik di sini..."
+            class="w-full bg-black/40 border border-white/10 focus:border-amberGold/60 rounded-xl px-3.5 py-3 text-sm leading-relaxed text-stone-100 outline-none resize-y"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-3 border-t border-white/10">
+          <button type="button" id="cancelSongModalBtn"
+            class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-medium text-stone-300 transition">
+            Batal
+          </button>
+          <button type="submit" id="saveSongBtn"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amberGold to-[#d99b66] hover:brightness-110 text-obsidian text-xs font-semibold transition flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Simpan Karya</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. MODAL KONFIRMASI HAPUS                                             -->
+  <!-- ===================================================================== -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-6 border border-roseClay/30 shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-roseClay/15 border border-roseClay/30 flex items-center justify-center text-roseClay mb-4">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-serif text-2xl font-semibold text-stone-100">Hapus Lirik & Lagu?</h3>
+      <p class="text-sm text-stone-400 mt-2 leading-relaxed">
+        Anda yakin ingin menghapus <strong id="deleteTargetName" class="text-stone-100"></strong>? Tindakan ini akan menghapus baris data secara permanen dari Google Spreadsheet.
+      </p>
+
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button id="cancelDeleteBtn"
+          class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-medium text-stone-300 transition">
+          Batalkan
+        </button>
+        <button id="confirmDeleteBtn"
+          class="px-4 py-2.5 rounded-xl bg-roseClay hover:brightness-110 text-obsidian text-xs font-semibold transition flex items-center gap-2">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>Ya, Hapus Permanen</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 5. JAVASCRIPT APLIKASI                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // KONFIGURASI UTAMA: Tempel URL Web App Google Apps Script Anda di sini
+    // =========================================================================
+    const DEFAULT_GAS_URL = ''; // Contoh: 'https://script.google.com/macros/s/AKfycb.../exec'
+
+    const FALLBACK_COVER = 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80';
+
+    // Data cadangan untuk Mode Demo Lokal (tanpa backend)
+    const DEMO_SONGS = [
+      {
+        id: 'demo_01',
+        title: 'Senja di Pelabuhan Kecil',
+        artist: 'Nadia & The Nocturnes',
+        genre: 'Indie Folk • Akustik',
+        mediaType: 'MP3',
+        mediaUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+        coverUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80',
+        lyrics: `[Verse 1]\nLampu dermaga mulai menyala perlahan\nMenyapu kabut tipis di atas permukaan\nAngin selatan membawa kabar tentang pulang\nPada perahu tua yang lama tak bertuan\n\n[Chorus]\nOh senja di pelabuhan kecil ini\nKita titipkan rindu pada ombak yang menepi\nBiarlah waktu merangkai nada yang terhenti\nSampai pagi menjemput sunyi di dalam hati`,
+        updatedAt: new Date().toISOString()
+      },
+      {
+        id: 'demo_02',
+        title: 'Cahaya di Balik Kaca (Visual)',
+        artist: 'Lingga Pramudya',
+        genre: 'Ambient Pop • Visual',
+        mediaType: 'MP4',
+        mediaUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        coverUrl: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=800&q=80',
+        lyrics: `[Intro]\nHujan mengetuk jendela ruang studio\nMembias cahaya neon menjadi siluet biru\n\n[Verse 1]\nDi balik kaca kita melihat kota bergerak\nRibuan kisah melintas tanpa sempat berjarak\nNamun di sini detak jarum jam terasa pelan\nMengajak kita bernapas di tengah keramaian`,
+        updatedAt: new Date().toISOString()
+      },
+      {
+        id: 'demo_03',
+        title: 'Midnight Resonance',
+        artist: 'Velvet Echo',
+        genre: 'Dream Pop • Lo-Fi',
+        mediaType: 'MP3',
+        mediaUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+        coverUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80',
+        lyrics: `[Verse 1]\nGolden static hums across the empty floor\nShadows dancing softly by the velvet door\nEvery silver chord is drifting through the air\nTracing quiet memories of when you were there\n\n[Chorus]\nHold onto the midnight resonance\nFloating in a timeless elegance\nEven when the city fades to grey\nThe melody will never drift away`,
+        updatedAt: new Date().toISOString()
+      }
+    ];
+
+    const state = {
+      gasUrl: localStorage.getItem('lyrivine_gas_url') || DEFAULT_GAS_URL,
+      isDemo: false,
+      user: null,
+      songs: [],
+      activeSongId: null,
+      filterType: 'ALL',
+      searchQuery: '',
+      suggestionIndex: -1,
+      isPlaying: false,
+      isLooping: false,
+      lyricFontSize: 20,
+      pendingDeleteId: null
+    };
+
+    // Referensi Elemen DOM
+    const el = {
+      loginView: document.getElementById('loginView'),
+      dashboardView: document.getElementById('dashboardView'),
+      loginForm: document.getElementById('loginForm'),
+      loginUsername: document.getElementById('loginUsername'),
+      loginPassword: document.getElementById('loginPassword'),
+      togglePasswordBtn: document.getElementById('togglePasswordBtn'),
+      toggleGasConfigBtn: document.getElementById('toggleGasConfigBtn'),
+      gasConfigBox: document.getElementById('gasConfigBox'),
+      gasUrlInput: document.getElementById('gasUrlInput'),
+      gasStatusPill: document.getElementById('gasStatusPill'),
+      loginError: document.getElementById('loginError'),
+      loginSubmitBtn: document.getElementById('loginSubmitBtn'),
+      demoLoginBtn: document.getElementById('demoLoginBtn'),
+
+      connectionDot: document.getElementById('connectionDot'),
+      connectionLabel: document.getElementById('connectionLabel'),
+      syncBtn: document.getElementById('syncBtn'),
+      logoutBtn: document.getElementById('logoutBtn'),
+      searchInput: document.getElementById('searchInput'),
+      clearSearchBtn: document.getElementById('clearSearchBtn'),
+      suggestionBox: document.getElementById('suggestionBox'),
+      addSongBtn: document.getElementById('addSongBtn'),
+      filterTypeSelect: document.getElementById('filterTypeSelect'),
+      songCountLabel: document.getElementById('songCountLabel'),
+      songListContainer: document.getElementById('songListContainer'),
+      userAvatarInitial: document.getElementById('userAvatarInitial'),
+      userDisplayName: document.getElementById('userDisplayName'),
+      userDisplayRole: document.getElementById('userDisplayRole'),
+
+      heroAmbient: document.getElementById('heroAmbient'),
+      activeMediaBadge: document.getElementById('activeMediaBadge'),
+      activeGenreText: document.getElementById('activeGenreText'),
+      activeTitleText: document.getElementById('activeTitleText'),
+      activeArtistText: document.getElementById('activeArtistText'),
+      activeActionButtons: document.getElementById('activeActionButtons'),
+      fontMinusBtn: document.getElementById('fontMinusBtn'),
+      fontPlusBtn: document.getElementById('fontPlusBtn'),
+      editActiveBtn: document.getElementById('editActiveBtn'),
+      deleteActiveBtn: document.getElementById('deleteActiveBtn'),
+
+      emptyState: document.getElementById('emptyState'),
+      lyricsArticle: document.getElementById('lyricsArticle'),
+      lyricsContent: document.getElementById('lyricsContent'),
+      mediaStagePanel: document.getElementById('mediaStagePanel'),
+      vinylVisualBox: document.getElementById('vinylVisualBox'),
+      vinylDisc: document.getElementById('vinylDisc'),
+      vinylCoverImg: document.getElementById('vinylCoverImg'),
+      eqVisualizer: document.getElementById('eqVisualizer'),
+      videoVisualBox: document.getElementById('videoVisualBox'),
+      activeUpdatedAt: document.getElementById('activeUpdatedAt'),
+
+      mp3Player: document.getElementById('mp3Player'),
+      mp4Player: document.getElementById('mp4Player'),
+      mp4MobileMirror: document.getElementById('mp4MobileMirror'),
+      mobileVideoNotice: document.getElementById('mobileVideoNotice'),
+
+      dockCoverImg: document.getElementById('dockCoverImg'),
+      dockTitle: document.getElementById('dockTitle'),
+      dockArtist: document.getElementById('dockArtist'),
+      prevTrackBtn: document.getElementById('prevTrackBtn'),
+      playPauseBtn: document.getElementById('playPauseBtn'),
+      playPauseIcon: document.getElementById('playPauseIcon'),
+      nextTrackBtn: document.getElementById('nextTrackBtn'),
+      loopBtn: document.getElementById('loopBtn'),
+      currentTimeText: document.getElementById('currentTimeText'),
+      durationText: document.getElementById('durationText'),
+      seekSlider: document.getElementById('seekSlider'),
+      muteBtn: document.getElementById('muteBtn'),
+      volumeSlider: document.getElementById('volumeSlider'),
+
+      songModal: document.getElementById('songModal'),
+      modalTitle: document.getElementById('modalTitle'),
+      songForm: document.getElementById('songForm'),
+      formSongId: document.getElementById('formSongId'),
+      formTitle: document.getElementById('formTitle'),
+      formArtist: document.getElementById('formArtist'),
+      formGenre: document.getElementById('formGenre'),
+      formMediaType: document.getElementById('formMediaType'),
+      formMediaUrl: document.getElementById('formMediaUrl'),
+      formCoverUrl: document.getElementById('formCoverUrl'),
+      formLyrics: document.getElementById('formLyrics'),
+      closeSongModalBtn: document.getElementById('closeSongModalBtn'),
+      cancelSongModalBtn: document.getElementById('cancelSongModalBtn'),
+      saveSongBtn: document.getElementById('saveSongBtn'),
+
+      deleteModal: document.getElementById('deleteModal'),
+      deleteTargetName: document.getElementById('deleteTargetName'),
+      cancelDeleteBtn: document.getElementById('cancelDeleteBtn'),
+      confirmDeleteBtn: document.getElementById('confirmDeleteBtn'),
+    };
+
+    // =========================================================================
+    // INISIALISASI
+    // =========================================================================
+    function init() {
+      lucide.createIcons();
+      el.gasUrlInput.value = state.gasUrl;
+      updateGasStatusBadge();
+
+      // Cek sesi login tersimpan
+      const savedSession = sessionStorage.getItem('lyrivine_session');
+      if (savedSession) {
+        try {
+          const parsed = JSON.parse(savedSession);
+          state.user = parsed.user;
+          state.isDemo = parsed.isDemo;
+          enterDashboard();
+        } catch (e) {
+          sessionStorage.removeItem('lyrivine_session');
+        }
+      }
+
+      bindEvents();
+    }
+
+    function updateGasStatusBadge() {
+      const url = el.gasUrlInput.value.trim();
+      if (url) {
+        el.gasStatusPill.textContent = 'Terpasang';
+        el.gasStatusPill.className = 'ml-1 px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-400';
+      } else {
+        el.gasStatusPill.textContent = 'Belum diisi';
+        el.gasStatusPill.className = 'ml-1 px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/5 text-stone-400';
+      }
+    }
+
+    // =========================================================================
+    // KOMUNIKASI GOOGLE APPS SCRIPT
+    // =========================================================================
+    async function callGasApi(payload) {
+      const url = state.gasUrl.trim();
+      if (!url) throw new Error('URL Google Apps Script belum dikonfigurasi.');
+
+      const response = await fetch(url, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        throw new Error('Gagal menghubungi server Google Apps Script.');
+      }
+
+      const result = await response.json();
+      if (!result.success) {
+        throw new Error(result.message || 'Permintaan ditolak oleh server.');
+      }
+      return result;
+    }
+
+    // =========================================================================
+    // AUTENTIKASI & MASUK DASHBOARD
+    // =========================================================================
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      el.loginError.classList.add('hidden');
+
+      const typedUrl = el.gasUrlInput.value.trim();
+      state.gasUrl = typedUrl;
+      localStorage.setItem('lyrivine_gas_url', typedUrl);
+
+      if (!state.gasUrl) {
+        el.loginError.textContent = 'URL Google Apps Script masih kosong. Buka "Konfigurasi URL" di atas untuk menempelkan URL Web App, atau gunakan Mode Demo.';
+        el.loginError.classList.remove('hidden');
+        return;
+      }
+
+      const username = el.loginUsername.value.trim();
+      const password = el.loginPassword.value.trim();
+
+      setButtonLoading(el.loginSubmitBtn, true, 'Memverifikasi...');
+      try {
+        const res = await callGasApi({ action: 'login', username, password });
+        state.user = res.user;
+        state.isDemo = false;
+        sessionStorage.setItem('lyrivine_session', JSON.stringify({ user: state.user, isDemo: false }));
+        await enterDashboard();
+        showToast(`Selamat datang kembali, ${state.user.fullName}`, 'success');
+      } catch (err) {
+        el.loginError.textContent = err.message;
+        el.loginError.classList.remove('hidden');
+      } finally {
+        setButtonLoading(el.loginSubmitBtn, false, 'Masuk ke Studio');
+      }
+    }
+
+    function enterDemoMode() {
+      state.isDemo = true;
+      state.user = { id: 'demo', username: 'tamu', fullName: 'Kurator Demo', role: 'Preview Lokal' };
+      const localDemo = localStorage.getItem('lyrivine_demo_songs');
+      state.songs = localDemo ? JSON.parse(localDemo) : JSON.parse(JSON.stringify(DEMO_SONGS));
+      sessionStorage.setItem('lyrivine_session', JSON.stringify({ user: state.user, isDemo: true }));
+      enterDashboard();
+      showToast('Masuk dalam Mode Demo Lokal', 'info');
+    }
+
+    async function enterDashboard() {
+      el.loginView.classList.add('hidden');
+      el.dashboardView.classList.remove('hidden');
+
+      el.userDisplayName.textContent = state.user.fullName || state.user.username;
+      el.userDisplayRole.textContent = state.user.role || 'Kurator';
+      el.userAvatarInitial.textContent = (state.user.fullName || 'A').charAt(0).toUpperCase();
+
+      if (state.isDemo) {
+        el.connectionDot.className = 'w-2 h-2 rounded-full bg-amberGold';
+        el.connectionLabel.textContent = 'Mode Demo Lokal';
+      } else {
+        el.connectionDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        el.connectionLabel.textContent = 'Google Sheets';
+        await fetchSongs();
+      }
+
+      renderSongList();
+      if (state.songs.length > 0 && !state.activeSongId) {
+        selectSong(state.songs[0].id, false);
+      }
+      lucide.createIcons();
+    }
+
+    async function fetchSongs() {
+      if (state.isDemo) {
+        renderSongList();
+        return;
+      }
+      try {
+        el.syncBtn.querySelector('svg')?.classList.add('animate-spin');
+        const res = await callGasApi({ action: 'getSongs' });
+        state.songs = res.data || [];
+        renderSongList();
+        if (state.activeSongId) {
+          const exists = state.songs.find(s => s.id === state.activeSongId);
+          if (exists) renderActiveSong(exists, false);
+        } else if (state.songs.length > 0) {
+          selectSong(state.songs[0].id, false);
+        }
+      } catch (err) {
+        showToast('Gagal memuat data: ' + err.message, 'error');
+      } finally {
+        el.syncBtn.querySelector('svg')?.classList.remove('animate-spin');
+      }
+    }
+
+    function logout() {
+      stopAllMedia();
+      sessionStorage.removeItem('lyrivine_session');
+      state.user = null;
+      state.activeSongId = null;
+      el.dashboardView.classList.add('hidden');
+      el.loginView.classList.remove('hidden');
+      el.loginPassword.value = '';
+    }
+
+    // =========================================================================
+    // RENDER PUSTAKA LAGU & PENCARIAN SUGGESTION
+    // =========================================================================
+    function getFilteredSongs() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.songs.filter(song => {
+        const matchType = state.filterType === 'ALL' || song.mediaType === state.filterType;
+        if (!matchType) return false;
+        if (!q) return true;
+        return (
+          song.title.toLowerCase().includes(q) ||
+          song.artist.toLowerCase().includes(q) ||
+          song.genre.toLowerCase().includes(q) ||
+          song.lyrics.toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function renderSongList() {
+      const list = getFilteredSongs();
+      el.songCountLabel.textContent = `${list.length} lagu`;
+
+      if (list.length === 0) {
+        el.songListContainer.innerHTML = `
+          <div class="text-center py-10 px-4 text-stone-500 text-xs">
+            Tidak ada lagu yang cocok dengan pencarian Anda.
+          </div>`;
+        return;
+      }
+
+      el.songListContainer.innerHTML = list.map(song => {
+        const isActive = song.id === state.activeSongId;
+        const cover = song.coverUrl || FALLBACK_COVER;
+        return `
+          <div data-song-id="${escapeHtml(song.id)}"
+            class="song-item group flex items-center gap-3 p-2.5 rounded-2xl cursor-pointer transition border ${
+              isActive
+                ? 'bg-amberGold/12 border-amberGold/35 shadow-sm'
+                : 'bg-transparent border-transparent hover:bg-white/[0.04] hover:border-white/10'
+            }">
+            <div class="relative w-11 h-11 rounded-xl overflow-hidden shrink-0 border border-white/10">
+              <img src="${escapeHtml(cover)}" alt="" class="w-full h-full object-cover" onerror="this.src='${FALLBACK_COVER}'" />
+              ${isActive && state.isPlaying ? `<div class="absolute inset-0 bg-black/50 flex items-center justify-center"><span class="w-2.5 h-2.5 rounded-full bg-amberGold animate-ping"></span></div>` : ''}
+            </div>
+
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-sm font-medium truncate ${isActive ? 'text-amberGold' : 'text-stone-200'}">${escapeHtml(song.title)}</h4>
+                <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-stone-400 shrink-0">${escapeHtml(song.mediaType)}</span>
+              </div>
+              <p class="text-xs text-stone-400 truncate mt-0.5">${escapeHtml(song.artist)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.song-item').forEach(node => {
+        node.addEventListener('click', () => {
+          selectSong(node.dataset.songId, true);
+        });
+      });
+    }
+
+    function renderSuggestions() {
+      const q = state.searchQuery.trim();
+      if (!q) {
+        el.suggestionBox.classList.add('hidden');
+        state.suggestionIndex = -1;
+        return;
+      }
+
+      const lowerQ = q.toLowerCase();
+      const matches = state.songs.filter(s =>
+        s.title.toLowerCase().includes(lowerQ) ||
+        s.artist.toLowerCase().includes(lowerQ) ||
+        s.lyrics.toLowerCase().includes(lowerQ)
+      ).slice(0, 7);
+
+      if (matches.length === 0) {
+        el.suggestionBox.innerHTML = `<div class="p-3.5 text-xs text-stone-400 text-center">Tidak ditemukan kecocokan lirik/judul untuk "${escapeHtml(q)}"</div>`;
+        el.suggestionBox.classList.remove('hidden');
+        return;
+      }
+
+      el.suggestionBox.innerHTML = matches.map((song, idx) => {
+        const snippet = findMatchingLyricLine(song.lyrics, lowerQ);
+        const isHighlighted = idx === state.suggestionIndex;
+        return `
+          <button type="button" data-suggest-id="${escapeHtml(song.id)}"
+            class="suggestion-item w-full text-left px-4 py-3 flex items-start gap-3 transition ${isHighlighted ? 'bg-amberGold/15' : 'hover:bg-white/5'}">
+            <i data-lucide="${song.mediaType === 'MP4' ? 'film' : 'music'}" class="w-4 h-4 text-amberGold mt-0.5 shrink-0"></i>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-medium text-stone-100 truncate">${highlightText(song.title, q)}</span>
+                <span class="text-[10px] font-mono text-stone-500">${escapeHtml(song.mediaType)}</span>
+              </div>
+              <div class="text-xs text-stone-400 truncate">${highlightText(song.artist, q)}</div>
+              ${snippet ? `<div class="text-[11px] italic text-amberGold/80 mt-1 truncate">♪ "${highlightText(snippet, q)}"</div>` : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      el.suggestionBox.classList.remove('hidden');
+      lucide.createIcons();
+
+      document.querySelectorAll('.suggestion-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectSong(btn.dataset.suggestId, true);
+          el.suggestionBox.classList.add('hidden');
+        });
+      });
+    }
+
+    function findMatchingLyricLine(lyrics, lowerQ) {
+      if (!lyrics) return '';
+      const lines = lyrics.split('\n');
+      for (const line of lines) {
+        if (line.toLowerCase().includes(lowerQ)) {
+          return line.trim();
+        }
+      }
+      return '';
+    }
+
+    // =========================================================================
+    // PEMILIHAN LAGU & PEMUTAR MP3 / MP4
+    // =========================================================================
+    function selectSong(songId, autoPlay = false) {
+      const song = state.songs.find(s => s.id === songId);
+      if (!song) return;
+
+      state.activeSongId = song.id;
+      renderActiveSong(song, autoPlay);
+      renderSongList();
+    }
+
+    function getActiveVideoElement() {
+      // Gunakan mp4Player pada desktop (>=1280px) atau mirror di layar kecil
+      return window.innerWidth >= 1280 ? el.mp4Player : el.mp4MobileMirror;
+    }
+
+    function stopAllMedia() {
+      el.mp3Player.pause();
+      el.mp3Player.currentTime = 0;
+      el.mp4Player.pause();
+      el.mp4Player.currentTime = 0;
+      el.mp4MobileMirror.pause();
+      el.mp4MobileMirror.currentTime = 0;
+      state.isPlaying = false;
+      updatePlayUI();
+    }
+
+    function renderActiveSong(song, autoPlay = false) {
+      stopAllMedia();
+
+      const cover = song.coverUrl || FALLBACK_COVER;
+      const isVideo = song.mediaType === 'MP4' || (song.mediaUrl || '').toLowerCase().includes('.mp4');
+
+      // Update Header & Lirik
+      el.emptyState.classList.add('hidden');
+      el.lyricsArticle.classList.remove('hidden');
+      el.mediaStagePanel.classList.remove('hidden');
+      el.activeActionButtons.classList.remove('hidden');
+      el.activeActionButtons.classList.add('flex');
+
+      el.heroAmbient.style.backgroundImage = `url('${cover}')`;
+      el.activeMediaBadge.textContent = isVideo ? 'MP4 VIDEO' : 'MP3 AUDIO';
+      el.activeGenreText.textContent = song.genre || 'Umum';
+      el.activeTitleText.textContent = song.title;
+      el.activeArtistText.textContent = song.artist;
+      el.lyricsContent.textContent = song.lyrics;
+      el.lyricsContent.style.fontSize = `${state.lyricFontSize}px`;
+      el.activeUpdatedAt.textContent = song.updatedAt ? new Date(song.updatedAt).toLocaleDateString('id-ID') : '-';
+
+      // Update Dock
+      el.dockCoverImg.src = cover;
+      el.dockCoverImg.onerror = () => { el.dockCoverImg.src = FALLBACK_COVER; };
+      el.dockTitle.textContent = song.title;
+      el.dockArtist.textContent = song.artist;
+      el.seekSlider.value = 0;
+      el.currentTimeText.textContent = '0:00';
+      el.durationText.textContent = '0:00';
+
+      // Tampilkan stage MP3 vs MP4
+      if (isVideo) {
+        el.vinylVisualBox.classList.add('hidden');
+        el.videoVisualBox.classList.remove('hidden');
+        el.videoVisualBox.classList.add('flex');
+        el.mobileVideoNotice.classList.remove('hidden');
+
+        el.mp4Player.src = song.mediaUrl;
+        el.mp4MobileMirror.src = song.mediaUrl;
+        el.mp4Player.volume = parseFloat(el.volumeSlider.value);
+        el.mp4MobileMirror.volume = parseFloat(el.volumeSlider.value);
+
+        if (autoPlay) {
+          const vid = getActiveVideoElement();
+          vid.play().catch(() => {});
+        }
+      } else {
+        el.videoVisualBox.classList.add('hidden');
+        el.videoVisualBox.classList.remove('flex');
+        el.mobileVideoNotice.classList.add('hidden');
+        el.vinylVisualBox.classList.remove('hidden');
+
+        el.vinylCoverImg.src = cover;
+        el.vinylCoverImg.onerror = () => { el.vinylCoverImg.src = FALLBACK_COVER; };
+
+        el.mp3Player.src = song.mediaUrl;
+        el.mp3Player.volume = parseFloat(el.volumeSlider.value);
+
+        if (autoPlay) {
+          el.mp3Player.play().catch(() => {});
+        }
+      }
+    }
+
+    function getCurrentMediaElement() {
+      const song = state.songs.find(s => s.id === state.activeSongId);
+      if (!song) return el.mp3Player;
+      const isVideo = song.mediaType === 'MP4' || (song.mediaUrl || '').toLowerCase().includes('.mp4');
+      return isVideo ? getActiveVideoElement() : el.mp3Player;
+    }
+
+    function togglePlayPause() {
+      if (!state.activeSongId) return;
+      const media = getCurrentMediaElement();
+      if (media.paused) {
+        media.play().catch(err => showToast('Media tidak dapat diputar: ' + err.message, 'error'));
+      } else {
+        media.pause();
+      }
+    }
+
+    function updatePlayUI() {
+      if (state.isPlaying) {
+        el.vinylDisc.classList.add('is-playing');
+        el.eqVisualizer.classList.remove('eq-paused');
+        el.playPauseIcon.setAttribute('data-lucide', 'pause');
+      } else {
+        el.vinylDisc.classList.remove('is-playing');
+        el.eqVisualizer.classList.add('eq-paused');
+        el.playPauseIcon.setAttribute('data-lucide', 'play');
+      }
+      lucide.createIcons();
+      renderSongList();
+    }
+
+    function playAdjacentTrack(direction) {
+      const list = getFilteredSongs();
+      if (list.length === 0) return;
+      const idx = list.findIndex(s => s.id === state.activeSongId);
+      let nextIdx = idx + direction;
+      if (nextIdx >= list.length) nextIdx = 0;
+      if (nextIdx < 0) nextIdx = list.length - 1;
+      selectSong(list[nextIdx].id, true);
+    }
+
+    function attachMediaEvents(mediaEl) {
+      mediaEl.addEventListener('play', () => {
+        state.isPlaying = true;
+        updatePlayUI();
+      });
+      mediaEl.addEventListener('pause', () => {
+        state.isPlaying = false;
+        updatePlayUI();
+      });
+      mediaEl.addEventListener('ended', () => {
+        if (state.isLooping) {
+          mediaEl.currentTime = 0;
+          mediaEl.play();
+        } else {
+          playAdjacentTrack(1);
+        }
+      });
+      mediaEl.addEventListener('timeupdate', () => {
+        if (mediaEl !== getCurrentMediaElement()) return;
+        const dur = mediaEl.duration || 0;
+        const cur = mediaEl.currentTime || 0;
+        el.currentTimeText.textContent = formatTime(cur);
+        el.durationText.textContent = formatTime(dur);
+        if (dur > 0) {
+          el.seekSlider.value = (cur / dur) * 100;
+        }
+      });
+      mediaEl.addEventListener('loadedmetadata', () => {
+        if (mediaEl === getCurrentMediaElement()) {
+          el.durationText.textContent = formatTime(mediaEl.duration || 0);
+        }
+      });
+    }
+
+    // =========================================================================
+    // MANAJEMEN LIRIK (TAMBAH, EDIT, HAPUS DENGAN KONFIRMASI)
+    // =========================================================================
+    function openSongModal(mode, song = null) {
+      el.songForm.reset();
+      if (mode === 'edit' && song) {
+        el.modalTitle.textContent = 'Edit Lirik & Informasi Lagu';
+        el.formSongId.value = song.id;
+        el.formTitle.value = song.title;
+        el.formArtist.value = song.artist;
+        el.formGenre.value = song.genre;
+        el.formMediaType.value = song.mediaType || 'MP3';
+        el.formMediaUrl.value = song.mediaUrl;
+        el.formCoverUrl.value = song.coverUrl || '';
+        el.formLyrics.value = song.lyrics;
+      } else {
+        el.modalTitle.textContent = 'Tambah Karya Lirik Baru';
+        el.formSongId.value = '';
+        el.formMediaType.value = 'MP3';
+      }
+      el.songModal.classList.remove('hidden');
+    }
+
+    async function handleSongFormSubmit(e) {
+      e.preventDefault();
+      const id = el.formSongId.value.trim();
+      const payloadData = {
+        id: id || undefined,
+        title: el.formTitle.value.trim(),
+        artist: el.formArtist.value.trim(),
+        genre: el.formGenre.value.trim() || 'Umum',
+        mediaType: el.formMediaType.value,
+        mediaUrl: el.formMediaUrl.value.trim(),
+        coverUrl: el.formCoverUrl.value.trim(),
+        lyrics: el.formLyrics.value
+      };
+
+      setButtonLoading(el.saveSongBtn, true, 'Menyimpan...');
+      try {
+        if (state.isDemo) {
+          if (id) {
+            const idx = state.songs.findIndex(s => s.id === id);
+            if (idx > -1) state.songs[idx] = { ...payloadData, updatedAt: new Date().toISOString() };
+            showToast('Perubahan disimpan (Mode Demo)', 'success');
+          } else {
+            const newSong = { ...payloadData, id: 'demo_' + Date.now(), updatedAt: new Date().toISOString() };
+            state.songs.unshift(newSong);
+            state.activeSongId = newSong.id;
+            showToast('Karya baru ditambahkan (Mode Demo)', 'success');
+          }
+          localStorage.setItem('lyrivine_demo_songs', JSON.stringify(state.songs));
+        } else {
+          const action = id ? 'updateSong' : 'addSong';
+          const res = await callGasApi({ action, data: payloadData });
+          if (id) {
+            const idx = state.songs.findIndex(s => s.id === id);
+            if (idx > -1) state.songs[idx] = res.data;
+          } else {
+            state.songs.unshift(res.data);
+            state.activeSongId = res.data.id;
+          }
+          showToast(res.message || 'Tersimpan ke Google Spreadsheet', 'success');
+        }
+
+        el.songModal.classList.add('hidden');
+        renderSongList();
+        const active = state.songs.find(s => s.id === state.activeSongId);
+        if (active) renderActiveSong(active, false);
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, 'error');
+      } finally {
+        setButtonLoading(el.saveSongBtn, false, 'Simpan Karya');
+      }
+    }
+
+    function openDeleteModal(songId) {
+      const song = state.songs.find(s => s.id === songId);
+      if (!song) return;
+      state.pendingDeleteId = songId;
+      el.deleteTargetName.textContent = `"${song.title}" oleh ${song.artist}`;
+      el.deleteModal.classList.remove('hidden');
+    }
+
+    async function confirmDeleteSong() {
+      const id = state.pendingDeleteId;
+      if (!id) return;
+
+      setButtonLoading(el.confirmDeleteBtn, true, 'Menghapus...');
+      try {
+        if (state.isDemo) {
+          state.songs = state.songs.filter(s => s.id !== id);
+          localStorage.setItem('lyrivine_demo_songs', JSON.stringify(state.songs));
+          showToast('Karya dihapus (Mode Demo)', 'info');
+        } else {
+          const res = await callGasApi({ action: 'deleteSong', id });
+          state.songs = state.songs.filter(s => s.id !== id);
+          showToast(res.message || 'Dihapus dari Spreadsheet', 'success');
+        }
+
+        el.deleteModal.classList.add('hidden');
+        state.pendingDeleteId = null;
+
+        if (state.activeSongId === id) {
+          stopAllMedia();
+          state.activeSongId = null;
+          if (state.songs.length > 0) {
+            selectSong(state.songs[0].id, false);
+          } else {
+            el.lyricsArticle.classList.add('hidden');
+            el.mediaStagePanel.classList.add('hidden');
+            el.activeActionButtons.classList.add('hidden');
+            el.emptyState.classList.remove('hidden');
+            el.activeTitleText.textContent = 'Pustaka Kosong';
+            el.activeArtistText.textContent = 'Tambahkan lagu baru';
+          }
+        }
+        renderSongList();
+      } catch (err) {
+        showToast('Gagal menghapus: ' + err.message, 'error');
+      } finally {
+        setButtonLoading(el.confirmDeleteBtn, false, 'Ya, Hapus Permanen');
+      }
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS & UTILITAS
+    // =========================================================================
+    function bindEvents() {
+      // Login
+      el.loginForm.addEventListener('submit', handleLoginSubmit);
+      el.demoLoginBtn.addEventListener('click', enterDemoMode);
+      el.toggleGasConfigBtn.addEventListener('click', () => el.gasConfigBox.classList.toggle('hidden'));
+      el.gasUrlInput.addEventListener('input', updateGasStatusBadge);
+
+      el.togglePasswordBtn.addEventListener('click', () => {
+        const isPass = el.loginPassword.type === 'password';
+        el.loginPassword.type = isPass ? 'text' : 'password';
+      });
+
+      // Dashboard Controls
+      el.logoutBtn.addEventListener('click', logout);
+      el.syncBtn.addEventListener('click', fetchSongs);
+      el.addSongBtn.addEventListener('click', () => openSongModal('add'));
+      el.filterTypeSelect.addEventListener('change', (e) => {
+        state.filterType = e.target.value;
+        renderSongList();
+      });
+
+      // Edit & Delete Active
+      el.editActiveBtn.addEventListener('click', () => {
+        const song = state.songs.find(s => s.id === state.activeSongId);
+        if (song) openSongModal('edit', song);
+      });
+      el.deleteActiveBtn.addEventListener('click', () => {
+        if (state.activeSongId) openDeleteModal(state.activeSongId);
+      });
+
+      // Font Size Lirik
+      el.fontPlusBtn.addEventListener('click', () => {
+        state.lyricFontSize = Math.min(32, state.lyricFontSize + 2);
+        el.lyricsContent.style.fontSize = `${state.lyricFontSize}px`;
+      });
+      el.fontMinusBtn.addEventListener('click', () => {
+        state.lyricFontSize = Math.max(14, state.lyricFontSize - 2);
+        el.lyricsContent.style.fontSize = `${state.lyricFontSize}px`;
+      });
+
+      // Pencarian & Suggestion Keyboard Navigation
+      el.searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        el.clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+        renderSongList();
+        renderSuggestions();
+      });
+
+      el.searchInput.addEventListener('keydown', (e) => {
+        const items = el.suggestionBox.querySelectorAll('.suggestion-item');
+        if (items.length === 0) return;
+
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          state.suggestionIndex = (state.suggestionIndex + 1) % items.length;
+          renderSuggestions();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          state.suggestionIndex = (state.suggestionIndex - 1 + items.length) % items.length;
+          renderSuggestions();
+        } else if (e.key === 'Enter' && state.suggestionIndex >= 0) {
+          e.preventDefault();
+          const id = items[state.suggestionIndex].dataset.suggestId;
+          selectSong(id, true);
+          el.suggestionBox.classList.add('hidden');
+        } else if (e.key === 'Escape') {
+          el.suggestionBox.classList.add('hidden');
+        }
+      });
+
+      el.clearSearchBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        el.searchInput.value = '';
+        el.clearSearchBtn.classList.add('hidden');
+        el.suggestionBox.classList.add('hidden');
+        renderSongList();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!el.searchInput.contains(e.target) && !el.suggestionBox.contains(e.target)) {
+          el.suggestionBox.classList.add('hidden');
+        }
+      });
+
+      // Modals
+      el.closeSongModalBtn.addEventListener('click', () => el.songModal.classList.add('hidden'));
+      el.cancelSongModalBtn.addEventListener('click', () => el.songModal.classList.add('hidden'));
+      el.songForm.addEventListener('submit', handleSongFormSubmit);
+      el.cancelDeleteBtn.addEventListener('click', () => el.deleteModal.classList.add('hidden'));
+      el.confirmDeleteBtn.addEventListener('click', confirmDeleteSong);
+
+      // Deteksi otomatis format MP3/MP4 saat menempel URL
+      el.formMediaUrl.addEventListener('input', (e) => {
+        const val = e.target.value.toLowerCase();
+        if (val.includes('.mp4') || val.includes('.webm')) el.formMediaType.value = 'MP4';
+        else if (val.includes('.mp3') || val.includes('.wav')) el.formMediaType.value = 'MP3';
+      });
+
+      // Transport Pemutar Media
+      attachMediaEvents(el.mp3Player);
+      attachMediaEvents(el.mp4Player);
+      attachMediaEvents(el.mp4MobileMirror);
+
+      el.playPauseBtn.addEventListener('click', togglePlayPause);
+      el.prevTrackBtn.addEventListener('click', () => playAdjacentTrack(-1));
+      el.nextTrackBtn.addEventListener('click', () => playAdjacentTrack(1));
+      el.loopBtn.addEventListener('click', () => {
+        state.isLooping = !state.isLooping;
+        el.loopBtn.classList.toggle('text-amberGold', state.isLooping);
+        el.loopBtn.classList.toggle('text-stone-500', !state.isLooping);
+      });
+
+      el.seekSlider.addEventListener('input', (e) => {
+        const media = getCurrentMediaElement();
+        if (media.duration) {
+          media.currentTime = (parseFloat(e.target.value) / 100) * media.duration;
+        }
+      });
+
+      el.volumeSlider.addEventListener('input', (e) => {
+        const vol = parseFloat(e.target.value);
+        el.mp3Player.volume = vol;
+        el.mp4Player.volume = vol;
+        el.mp4MobileMirror.volume = vol;
+      });
+
+      el.muteBtn.addEventListener('click', () => {
+        const current = parseFloat(el.volumeSlider.value);
+        const next = current > 0 ? 0 : 0.85;
+        el.volumeSlider.value = next;
+        el.mp3Player.volume = next;
+        el.mp4Player.volume = next;
+        el.mp4MobileMirror.volume = next;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      if (!query) return safe;
+      const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${escapedQuery})`, 'gi');
+      return safe.replace(regex, '<mark class="bg-amberGold/30 text-amberGold rounded px-0.5">$1</mark>');
+    }
+
+    function formatTime(sec) {
+      if (!sec || isNaN(sec)) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function setButtonLoading(btn, isLoading, text) {
+      btn.disabled = isLoading;
+      btn.style.opacity = isLoading ? '0.7' : '1';
+      const span = btn.querySelector('span');
+      if (span) span.textContent = text;
+    }
+
+    function showToast(message, type = 'info') {
+      const colors = {
+        success: 'border-emerald-500/40 text-emerald-300',
+        error: 'border-roseClay/50 text-roseClay',
+        info: 'border-amberGold/40 text-amberGold'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto glass-panel px-4 py-3 rounded-2xl border text-xs font-medium shadow-xl transition-all duration-300 translate-y-0 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      document.getElementById('toastContainer').appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
